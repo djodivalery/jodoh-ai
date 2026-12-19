@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sparkHeart" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff85d0"/>
+      <stop offset="55%" stop-color="#ff2e93"/>
+      <stop offset="100%" stop-color="#9333ea"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 54C32 54 10 40.2 10 24.5C10 17.6 15.4 12.5 21.8 12.5C26.2 12.5 30.1 15 32 18.8C33.9 15 37.8 12.5 42.2 12.5C48.6 12.5 54 17.6 54 24.5C54 40.2 32 54 32 54Z" fill="url(#sparkHeart)"/>
+</svg>

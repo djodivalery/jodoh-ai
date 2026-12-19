@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JODOH AI — Aplikasi cek kecocokan nama romantis neon offline untuk LIVE TikTok.">
+  <meta name="theme-color" content="#140524">
+  <title>JODOH AI — Cek Kecocokan Nama LIVE</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo-heart.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Ambient Effects (100% offline CSS + JS SVG hearts) -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+    <div id="hearts-layer" class="hearts-layer"></div>
+  </div>
+  <div id="burst-layer" class="burst-layer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/logo-heart.svg" alt="Logo JODOH AI" class="brand-logo" width="46" height="46">
+        <div class="brand-text">
+          <h1>JODOH AI</h1>
+          <p class="brand-subtitle">Cek Kecocokan Nama &bull; Offline Edition</p>
+        </div>
+      </div>
+
+      <nav class="topbar-actions" aria-label="Kontrol utama">
+        <button type="button" id="btn-toggle-history" class="btn-ghost" aria-expanded="false" aria-controls="history-panel">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M12 7v5l4 2"></path>
+          </svg>
+          <span>Riwayat</span>
+          <span id="history-badge" class="badge">0</span>
+        </button>
+
+        <button type="button" id="btn-fullscreen" class="btn-ghost" aria-label="Mode layar penuh">
+          <svg id="icon-fs-enter" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg id="icon-fs-exit" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span id="label-fullscreen">Fullscreen</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main 16:9 Live Stage -->
+    <main class="stage">
+      <!-- Left Panel: Input Form -->
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-header">
+          <h2 id="input-heading">Masukkan Dua Nama</h2>
+          <p class="panel-desc">Ketik nama kamu dan pasangan untuk melihat persentase &amp; ramalan asmara.</p>
+        </div>
+
+        <form id="match-form" novalidate autocomplete="off">
+          <div class="field-group">
+            <label for="name-one">
+              <span>Nama Pertama</span>
+              <span id="count-one" class="char-count">0/30</span>
+            </label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <input
+                type="text"
+                id="name-one"
+                name="nameOne"
+                maxlength="30"
+                placeholder="Contoh: Bima"
+                aria-describedby="error-one"
+                required
+              >
+            </div>
+            <p id="error-one" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="heart-divider" aria-hidden="true">
+            <span class="divider-line"></span>
+            <img src="assets/heart-spark.svg" alt="" width="24" height="24" class="divider-heart">
+            <span class="divider-line"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="name-two">
+              <span>Nama Pasangan</span>
+              <span id="count-two" class="char-count">0/30</span>
+            </label>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+              </svg>
+              <input
+                type="text"
+                id="name-two"
+                name="nameTwo"
+                maxlength="30"
+                placeholder="Contoh: Salsa"
+                aria-describedby="error-two"
+                required
+              >
+            </div>
+            <p id="error-two" class="field-error" role="alert"></p>
+          </div>
+
+          <p id="form-error" class="form-error" role="alert"></p>
+
+          <button type="submit" id="btn-check" class="btn-primary">
+            <img src="assets/heart-spark.svg" alt="" width="22" height="22" class="btn-heart-icon" aria-hidden="true">
+            <span>CEK KECOCOKAN</span>
+          </button>
+
+          <div class="secondary-row">
+            <button type="button" id="btn-next" class="btn-secondary">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+              <span>Pasangan Berikutnya</span>
+            </button>
+
+            <button type="button" id="btn-reset" class="btn-secondary btn-subtle">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <span>Reset</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="live-tip">
+          <span class="tip-label">LIVE TIP</span>
+          <span>Tekan <kbd>Enter</kbd> setelah mengetik nama kedua untuk hasil instan.</span>
+        </div>
+      </section>
+
+      <!-- Right Panel: Result Display -->
+      <section class="panel result-panel" aria-live="polite" aria-label="Hasil kecocokan">
+        <!-- Idle State -->
+        <div id="result-idle" class="result-idle">
+          <div class="idle-emblem">
+            <div class="pulse-ring ring-1" aria-hidden="true"></div>
+            <div class="pulse-ring ring-2" aria-hidden="true"></div>
+            <img src="assets/logo-heart.svg" alt="Siap cek kecocokan" width="120" height="120" class="idle-heart">
+          </div>
+          <h2 class="idle-title">Siap Cek Jodoh LIVE!</h2>
+          <p class="idle-text">
+            Masukkan dua nama di samping lalu tekan <strong>CEK KECOCOKAN</strong>.
+            Pasangan yang sama selalu mendapatkan skor &amp; ramalan yang konsisten.
+          </p>
+          <div class="scale-legend" aria-label="Daftar kategori kecocokan">
+            <div class="legend-item"><span class="dot tier-1"></span>1–20% Perlu Pendekatan</div>
+            <div class="legend-item"><span class="dot tier-2"></span>21–40% Mulai Tertarik</div>
+            <div class="legend-item"><span class="dot tier-3"></span>41–60% Ada Kecocokan</div>
+            <div class="legend-item"><span class="dot tier-4"></span>61–80% Cocok Banget</div>
+            <div class="legend-item"><span class="dot tier-5"></span>81–100% Sangat Cocok</div>
+          </div>
+        </div>
+
+        <!-- Active Result State -->
+        <div id="result-content" class="result-content" hidden>
+          <div class="couple-banner">
+            <span id="res-name-one" class="couple-name">-</span>
+            <span class="couple-connector" aria-hidden="true">
+              <img src="assets/heart-spark.svg" alt="" width="30" height="30">
+            </span>
+            <span id="res-name-two" class="couple-name">-</span>
+          </div>
+
+          <div class="score-stage">
+            <div class="gauge-wrap">
+              <svg class="score-gauge" viewBox="0 0 220 220" aria-hidden="true">
+                <defs>
+                  <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff85d0"/>
+                    <stop offset="50%" stop-color="#ff2e93"/>
+                    <stop offset="100%" stop-color="#a855f7"/>
+                  </linearGradient>
+                  <filter id="gaugeGlow" x="-25%" y="-25%" width="150%" height="150%">
+                    <feGaussianBlur stdDeviation="5" result="coloredBlur"/>
+                    <feMerge>
+                      <feMergeNode in="coloredBlur"/>
+                      <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                  </filter>
+                </defs>
+                <circle class="gauge-track" cx="110" cy="110" r="94" stroke-width="14" fill="none"></circle>
+                <circle
+                  id="gauge-progress"
+                  class="gauge-progress"
+                  cx="110"
+                  cy="110"
+                  r="94"
+                  stroke-width="14"
+                  fill="none"
+                  stroke="url(#gaugeGrad)"
+                  stroke-linecap="round"
+                  filter="url(#gaugeGlow)"
+                  stroke-dasharray="590.62"
+                  stroke-dashoffset="590.62"
+                ></circle>
+              </svg>
+              <div class="gauge-center">
+                <span class="score-value-row">
+                  <span id="res-score" class="score-number">0</span><span class="score-percent">%</span>
+                </span>
+                <span class="score-caption">KECOCOKAN</span>
+              </div>
+            </div>
+
+            <div class="category-block">
+              <span id="res-category" class="category-label">-</span>
+              <p id="res-tagline" class="category-tagline">-</p>
+              <div class="result-actions">
+                <button type="button" id="btn-copy" class="btn-secondary btn-copy">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>Salin Ramalan</span>
+                </button>
+                <button type="button" id="btn-next-inline" class="btn-secondary">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                  </svg>
+                  <span>Cek Berikutnya</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="narrative-grid">
+            <article class="narrative-card">
+              <div class="narrative-head">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2 14.5 9.5 22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"></path>
+                </svg>
+                <h3>Ramalan Asmara</h3>
+              </div>
+              <p id="res-ramalan">-</p>
+            </article>
+
+            <article class="narrative-card romantic-card">
+              <div class="narrative-head">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+                </svg>
+                <h3>Pesan Romantis</h3>
+              </div>
+              <p id="res-pesan">-</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- History Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="history-panel" class="history-drawer" aria-label="Riwayat pasangan" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <h2>Riwayat Pasangan</h2>
+        <p id="history-subtitle" class="drawer-subtitle">0 dari 100 tersimpan lokal</p>
+      </div>
+      <button type="button" id="btn-close-history" class="icon-close" aria-label="Tutup riwayat">&times;</button>
+    </div>
+
+    <div class="drawer-toolbar">
+      <button type="button" id="btn-clear-history" class="btn-danger-ghost" disabled>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+        <span>Hapus Riwayat</span>
+      </button>
+    </div>
+
+    <div id="history-list" class="history-list">
+      <p class="history-empty">Belum ada pasangan yang dicek. Hasil akan tersimpan otomatis di sini.</p>
+    </div>
+  </aside>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal-card">
+      <h3 id="confirm-title">Hapus Semua Riwayat?</h3>
+      <p>Seluruh data riwayat pasangan yang tersimpan di browser ini akan dihapus secara permanen.</p>
+      <div class="modal-actions">
+        <button type="button" id="btn-confirm-cancel" class="btn-secondary">Batal</button>
+        <button type="button" id="btn-confirm-yes" class="btn-danger">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
