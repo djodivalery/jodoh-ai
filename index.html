@@ -32,41 +32,76 @@
 
       <div class="mode-tabs" role="tablist" aria-label="Pilih mode pengecekan">
         <button type="button" id="tab-nama" class="mode-tab active" role="tab" aria-selected="true" aria-controls="match-form">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
           </svg>
-          <span>Cek Nama</span>
+          <span>Nama</span>
         </button>
         <button type="button" id="tab-weton" class="mode-tab" role="tab" aria-selected="false" aria-controls="weton-form">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
             <line x1="8" y1="2" x2="8" y2="6"></line>
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
-          <span>Cek Weton</span>
+          <span>Weton</span>
+        </button>
+        <button type="button" id="tab-zodiak" class="mode-tab" role="tab" aria-selected="false" aria-controls="zodiak-form">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8Z"></path>
+          </svg>
+          <span>Zodiak</span>
         </button>
       </div>
 
       <nav class="topbar-actions" aria-label="Kontrol utama">
+        <button type="button" id="btn-heart-shower" class="btn-ghost btn-icon-only" title="Hujan Hati" aria-label="Hujan hati">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="btn-theme" class="btn-ghost btn-icon-only" title="Ganti Tema Warna" aria-label="Ganti tema warna">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"></circle>
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"></circle>
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"></circle>
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"></circle>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+          </svg>
+        </button>
+
+        <button type="button" id="btn-sound" class="btn-ghost btn-icon-only" title="Efek Suara ON/OFF" aria-label="Toggle efek suara" aria-pressed="true">
+          <svg id="icon-sound-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
         <button type="button" id="btn-toggle-history" class="btn-ghost" aria-expanded="false" aria-controls="history-panel">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
             <path d="M3 3v5h5"></path>
             <path d="M12 7v5l4 2"></path>
           </svg>
-          <span>Riwayat</span>
+          <span>Menu</span>
           <span id="history-badge" class="badge">0</span>
         </button>
 
         <button type="button" id="btn-fullscreen" class="btn-ghost" aria-label="Mode layar penuh">
-          <svg id="icon-fs-enter" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg id="icon-fs-enter" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="15 3 21 3 21 9"></polyline>
             <polyline points="9 21 3 21 3 15"></polyline>
             <line x1="21" y1="3" x2="14" y2="10"></line>
             <line x1="3" y1="21" x2="10" y2="14"></line>
           </svg>
-          <svg id="icon-fs-exit" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+          <svg id="icon-fs-exit" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
             <polyline points="4 14 10 14 10 20"></polyline>
             <polyline points="20 10 14 10 14 4"></polyline>
             <line x1="14" y1="10" x2="21" y2="3"></line>
@@ -232,6 +267,68 @@
           </div>
         </form>
 
+        <!-- Cek Zodiak Form -->
+        <form id="zodiak-form" novalidate autocomplete="off" hidden>
+          <div class="field-group">
+            <div class="weton-label-row">
+              <label for="zdate-one">Tanggal Lahir Pertama</label>
+              <span id="zodiak-preview-one" class="weton-chip" hidden>-</span>
+            </div>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8Z"></path>
+              </svg>
+              <input type="date" id="zdate-one" name="zdateOne" aria-describedby="zodiak-error-one" required>
+            </div>
+            <input type="text" id="zodiak-name-one" class="optional-name-input" maxlength="30" placeholder="Nama panggilan (opsional)">
+            <p id="zodiak-error-one" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="heart-divider" aria-hidden="true">
+            <span class="divider-line"></span>
+            <img src="assets/heart-spark.svg" alt="" width="24" height="24" class="divider-heart">
+            <span class="divider-line"></span>
+          </div>
+
+          <div class="field-group">
+            <div class="weton-label-row">
+              <label for="zdate-two">Tanggal Lahir Pasangan</label>
+              <span id="zodiak-preview-two" class="weton-chip" hidden>-</span>
+            </div>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8Z"></path>
+              </svg>
+              <input type="date" id="zdate-two" name="zdateTwo" aria-describedby="zodiak-error-two" required>
+            </div>
+            <input type="text" id="zodiak-name-two" class="optional-name-input" maxlength="30" placeholder="Nama pasangan (opsional)">
+            <p id="zodiak-error-two" class="field-error" role="alert"></p>
+          </div>
+
+          <button type="submit" id="btn-check-zodiak" class="btn-primary">
+            <img src="assets/heart-spark.svg" alt="" width="22" height="22" class="btn-heart-icon" aria-hidden="true">
+            <span>CEK ZODIAK</span>
+          </button>
+
+          <div class="secondary-row">
+            <button type="button" id="btn-zodiak-next" class="btn-secondary">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+              <span>Pasangan Berikutnya</span>
+            </button>
+
+            <button type="button" id="btn-zodiak-reset" class="btn-secondary btn-subtle">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <span>Reset</span>
+            </button>
+          </div>
+        </form>
+
         <div class="live-tip">
           <span class="tip-label">LIVE TIP</span>
           <span id="live-tip-text">Tekan <kbd>Enter</kbd> setelah mengetik nama kedua untuk hasil instan.</span>
@@ -268,6 +365,12 @@
             <div class="legend-item"><span class="dot tier-2"></span>6 Padu</div>
             <div class="legend-item"><span class="dot tier-1"></span>7 Sujanan</div>
             <div class="legend-item"><span class="dot tier-5"></span>8 Pesthi</div>
+          </div>
+          <div id="legend-zodiak" class="scale-legend" aria-label="Daftar elemen zodiak" hidden>
+            <div class="legend-item"><span class="dot tier-5"></span>🔥 Api (Aries, Leo, Sagittarius)</div>
+            <div class="legend-item"><span class="dot tier-4"></span>🌿 Tanah (Taurus, Virgo, Capricorn)</div>
+            <div class="legend-item"><span class="dot tier-3"></span>💨 Udara (Gemini, Libra, Aquarius)</div>
+            <div class="legend-item"><span class="dot tier-2"></span>💧 Air (Cancer, Scorpio, Pisces)</div>
           </div>
         </div>
 
@@ -319,18 +422,26 @@
               <p id="res-tagline" class="category-tagline">-</p>
               <div class="result-actions">
                 <button type="button" id="btn-copy" class="btn-secondary btn-copy">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                   </svg>
-                  <span>Salin Ramalan</span>
+                  <span>Salin</span>
+                </button>
+                <button type="button" id="btn-save-png" class="btn-secondary btn-copy">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>PNG</span>
                 </button>
                 <button type="button" id="btn-next-inline" class="btn-secondary">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M5 12h14"></path>
                     <path d="m12 5 7 7-7 7"></path>
                   </svg>
-                  <span>Cek Berikutnya</span>
+                  <span>Berikutnya</span>
                 </button>
               </div>
             </div>
@@ -378,29 +489,65 @@
     </main>
   </div>
 
-  <!-- History Drawer -->
+  <!-- LIVE Hub Drawer (Riwayat / Antrean / Top LIVE) -->
   <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
-  <aside id="history-panel" class="history-drawer" aria-label="Riwayat pasangan" aria-hidden="true">
+  <aside id="history-panel" class="history-drawer" aria-label="Menu LIVE" aria-hidden="true">
     <div class="drawer-header">
       <div>
-        <h2>Riwayat Pasangan</h2>
+        <h2>LIVE Hub</h2>
         <p id="history-subtitle" class="drawer-subtitle">0 dari 100 tersimpan lokal</p>
       </div>
-      <button type="button" id="btn-close-history" class="icon-close" aria-label="Tutup riwayat">&times;</button>
+      <button type="button" id="btn-close-history" class="icon-close" aria-label="Tutup panel">&times;</button>
     </div>
 
-    <div class="drawer-toolbar">
-      <button type="button" id="btn-clear-history" class="btn-danger-ghost" disabled>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="3 6 5 6 21 6"></polyline>
-          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-        </svg>
-        <span>Hapus Riwayat</span>
-      </button>
+    <div class="drawer-tabs" role="tablist" aria-label="Menu panel samping">
+      <button type="button" id="dtab-history" class="drawer-tab active" role="tab" aria-selected="true">Riwayat</button>
+      <button type="button" id="dtab-queue" class="drawer-tab" role="tab" aria-selected="false">Antrean <span id="queue-badge" class="mini-badge">0</span></button>
+      <button type="button" id="dtab-top" class="drawer-tab" role="tab" aria-selected="false">Top LIVE</button>
     </div>
 
-    <div id="history-list" class="history-list">
-      <p class="history-empty">Belum ada pasangan yang dicek. Hasil akan tersimpan otomatis di sini.</p>
+    <!-- Tab 1: Riwayat -->
+    <div id="dview-history" class="drawer-view">
+      <div class="drawer-toolbar">
+        <button type="button" id="btn-clear-history" class="btn-danger-ghost" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          </svg>
+          <span>Hapus Riwayat</span>
+        </button>
+      </div>
+
+      <div id="history-list" class="history-list">
+        <p class="history-empty">Belum ada pasangan yang dicek. Hasil akan tersimpan otomatis di sini.</p>
+      </div>
+    </div>
+
+    <!-- Tab 2: Antrean Penonton -->
+    <div id="dview-queue" class="drawer-view" hidden>
+      <form id="queue-form" class="queue-form" autocomplete="off">
+        <div class="queue-inputs">
+          <input type="text" id="queue-one" maxlength="30" placeholder="Nama 1" required>
+          <span class="queue-amp">&amp;</span>
+          <input type="text" id="queue-two" maxlength="30" placeholder="Nama 2" required>
+        </div>
+        <button type="submit" id="btn-queue-add" class="btn-primary btn-queue-add">+ Tambah Antrean</button>
+      </form>
+      <div class="drawer-toolbar">
+        <button type="button" id="btn-queue-call-next" class="btn-secondary btn-call-next" disabled>Panggil Teratas</button>
+        <button type="button" id="btn-queue-clear" class="btn-danger-ghost" disabled>Kosongkan</button>
+      </div>
+      <div id="queue-list" class="history-list">
+        <p class="history-empty">Antrean penonton masih kosong. Catat komentar yang minta dicek di sini!</p>
+      </div>
+    </div>
+
+    <!-- Tab 3: Leaderboard Top LIVE Hari Ini -->
+    <div id="dview-top" class="drawer-view" hidden>
+      <p class="top-note">5 pasangan dengan skor tertinggi hari ini.</p>
+      <div id="top-list" class="history-list">
+        <p class="history-empty">Belum ada pasangan yang dicek hari ini.</p>
+      </div>
     </div>
   </aside>
 

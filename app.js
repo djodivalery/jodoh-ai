@@ -1286,6 +1286,793 @@
   }
 
   /* ---------------------------------------------------------
+     LIVE Upgrades Module:
+     1) Web Audio Sound FX  2) PNG 9:16 Story Card  3) Cek Zodiak
+     4) Antrean Penonton    5) Top LIVE Today       6) Themes + Heart Shower
+     --------------------------------------------------------- */
+  const SOUND_KEY = "jodoh_ai_sound_v1";
+  const THEME_KEY = "jodoh_ai_theme_v1";
+  const QUEUE_KEY = "jodoh_ai_queue_v1";
+  const THEMES = [
+    { id: "pink", label: "Neon Pink", bg1: "#140524", bg2: "#2c0944", accent1: "#ff7cc2", accent2: "#a855f7" },
+    { id: "gold", label: "Sunset Gold", bg1: "#180904", bg2: "#3b1312", accent1: "#ffb347", accent2: "#f43f5e" },
+    { id: "violet", label: "Cyber Violet", bg1: "#09031d", bg2: "#160c47", accent1: "#38bdf8", accent2: "#c084fc" }
+  ];
+
+  const ZODIAK_LIST = [
+    { name: "Capricorn", symbol: "♑", element: "Tanah", start: [12, 22], end: [1, 19] },
+    { name: "Aquarius", symbol: "♒", element: "Udara", start: [1, 20], end: [2, 18] },
+    { name: "Pisces", symbol: "♓", element: "Air", start: [2, 19], end: [3, 20] },
+    { name: "Aries", symbol: "♈", element: "Api", start: [3, 21], end: [4, 19] },
+    { name: "Taurus", symbol: "♉", element: "Tanah", start: [4, 20], end: [5, 20] },
+    { name: "Gemini", symbol: "♊", element: "Udara", start: [5, 21], end: [6, 20] },
+    { name: "Cancer", symbol: "♋", element: "Air", start: [6, 21], end: [7, 22] },
+    { name: "Leo", symbol: "♌", element: "Api", start: [7, 23], end: [8, 22] },
+    { name: "Virgo", symbol: "♍", element: "Tanah", start: [8, 23], end: [9, 22] },
+    { name: "Libra", symbol: "♎", element: "Udara", start: [9, 23], end: [10, 22] },
+    { name: "Scorpio", symbol: "♏", element: "Air", start: [10, 23], end: [11, 21] },
+    { name: "Sagittarius", symbol: "♐", element: "Api", start: [11, 22], end: [12, 21] }
+  ];
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  let currentTheme = "pink";
+  let queue = [];
+
+  try {
+    soundEnabled = window.localStorage.getItem(SOUND_KEY) !== "off";
+    const savedTheme = window.localStorage.getItem(THEME_KEY);
+    if (savedTheme && THEMES.some((t) => t.id === savedTheme)) currentTheme = savedTheme;
+    const savedQueue = JSON.parse(window.localStorage.getItem(QUEUE_KEY) || "[]");
+    if (Array.isArray(savedQueue)) queue = savedQueue.slice(0, 100);
+  } catch (err) {
+    // Ignore storage issues
+  }
+
+  function ensureAudioCtx() {
+    if (!soundEnabled) return null;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function playTone(freq, duration, type, volume, delay) {
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + (delay || 0);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(volume || 0.08, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.02);
+    } catch (err) {
+      // Ignore audio errors
+    }
+  }
+
+  function playPopSound() {
+    playTone(540, 0.09, "triangle", 0.06, 0);
+  }
+
+  function playResultFanfare(score) {
+    if (!soundEnabled) return;
+    // Soft rising scan
+    [320, 410, 520].forEach((f, idx) => playTone(f, 0.08, "sine", 0.04, idx * 0.06));
+    if (score >= 81) {
+      // Celebratory sparkle chord
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) =>
+        playTone(f, 0.38, "triangle", 0.075, 0.22 + idx * 0.07)
+      );
+    } else if (score >= 41) {
+      [440, 554.37, 659.25].forEach((f, idx) =>
+        playTone(f, 0.28, "sine", 0.065, 0.22 + idx * 0.07)
+      );
+    } else {
+      playTone(392, 0.22, "sine", 0.06, 0.22);
+      playTone(349.23, 0.3, "triangle", 0.055, 0.34);
+    }
+  }
+
+  function getZodiacFromDate(dateStr) {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+    const parts = dateStr.split("-").map(Number);
+    const m = parts[1];
+    const d = parts[2];
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+    for (let i = 0; i < ZODIAK_LIST.length; i++) {
+      const z = ZODIAK_LIST[i];
+      const [sm, sd] = z.start;
+      const [em, ed] = z.end;
+      if (sm <= em) {
+        if ((m === sm && d >= sd) || (m === em && d <= ed) || (m > sm && m < em)) return z;
+      } else {
+        // Wraps year boundary (Capricorn)
+        if ((m === sm && d >= sd) || (m === em && d <= ed)) return z;
+      }
+    }
+    return ZODIAK_LIST[0];
+  }
+
+  function getElementHarmony(e1, e2) {
+    if (e1 === e2) return { tier: 5, base: 86, desc: "Satu elemen bikin kalian langsung klop tanpa banyak drama!" };
+    const pair = [e1, e2].sort().join("+");
+    if (pair === "Api+Udara" || pair === "Air+Tanah") {
+      return { tier: 4, base: 78, desc: "Elemen yang saling menghidupkan dan menguatkan satu sama lain." };
+    }
+    if (pair === "Air+Api" || pair === "Tanah+Udara") {
+      return { tier: 2, base: 42, desc: "Beda energi banget—butuh saling mendengar agar seimbang." };
+    }
+    return { tier: 3, base: 58, desc: "Dinamis dan penuh kejutan, seru selama saling menghargai." };
+  }
+
+  function calculateZodiacMatch(d1, d2, rawN1, rawN2) {
+    const z1 = getZodiacFromDate(d1);
+    const z2 = getZodiacFromDate(d2);
+    const harm = getElementHarmony(z1.element, z2.element);
+    const sorted = [z1.name, z2.name].sort().join("||");
+    const h = hashString32(`zodiak:${sorted}`, 0x517cc1b7);
+    const offset = (h % 19) - 6; // -6..+12
+    const score = Math.max(12, Math.min(99, harm.base + offset));
+    const tier = score >= 81 ? 5 : score >= 61 ? 4 : score >= 41 ? 3 : score >= 21 ? 2 : 1;
+
+    const nameOne = formatDisplayName(rawN1) || z1.name;
+    const nameTwo = formatDisplayName(rawN2) || z2.name;
+    const pairKey = `zodiak:${d1 < d2 ? `${d1}||${d2}` : `${d2}||${d1}`}:${normalizeName(rawN1)}:${normalizeName(rawN2)}`;
+
+    const ramalanPool = [
+      `Perpaduan ${z1.symbol} ${z1.name} (${z1.element}) dan ${z2.symbol} ${z2.name} (${z2.element}) menciptakan chemistry unik. ${harm.desc}`,
+      `Bintang menunjukkan ${z1.name} membawa warna tersendiri bagi ${z2.name}. Saat keduanya terbuka soal perasaan, hubungan terasa jauh lebih ringan.`,
+      `Energi ${z1.element} bertemu ${z2.element} berpotensi membangun cerita cinta yang tak mudah dilupakan bila dijaga dengan komunikasi hangat.`,
+      `Dari sisi zodiak, kalian punya daya tarik alami yang saling memancing rasa penasaran dan semangat baru setiap hari.`
+    ];
+    const pesanPool = [
+      `Biarkan sisi terbaik dari ${z1.name} dan ${z2.name} saling melengkapi tanpa saling mengubah jati diri.`,
+      `Nikmati ritme unik kalian berdua—kadang perbedaan kecil justru bikin hubungan makin berwarna.`,
+      `Jaga kejujuran dan perhatian sederhana; energi bintang akan selalu berpihak pada hati yang tulus.`,
+      `Dengarkan intuisi masing-masing dan terus jadi tim terbaik dalam suka maupun duka.`
+    ];
+
+    return {
+      mode: "zodiak",
+      pairKey,
+      nameOne,
+      nameTwo,
+      dateOne: d1,
+      dateTwo: d2,
+      rawNameOne: formatDisplayName(rawN1),
+      rawNameTwo: formatDisplayName(rawN2),
+      z1,
+      z2,
+      score,
+      tier,
+      category: `${z1.symbol} ${z1.name} × ${z2.symbol} ${z2.name}`,
+      tagline: harm.desc,
+      ramalan: ramalanPool[h % ramalanPool.length],
+      pesan: pesanPool[(h >>> 4) % pesanPool.length],
+      timestamp: Date.now()
+    };
+  }
+
+  function triggerHeartShower() {
+    playPopSound();
+    const prefersReduced =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    const count = 32;
+    for (let i = 0; i < count; i++) {
+      const img = document.createElement("img");
+      img.src = "assets/heart-spark.svg";
+      img.alt = "";
+      img.className = "shower-heart";
+      const size = 18 + Math.random() * 24;
+      img.style.left = `${(Math.random() * 96 + 2).toFixed(1)}%`;
+      img.style.width = `${size.toFixed(0)}px`;
+      img.style.height = `${size.toFixed(0)}px`;
+      img.style.setProperty("--dur", `${(1.8 + Math.random() * 1.4).toFixed(2)}s`);
+      img.style.setProperty("--sway", `${((Math.random() - 0.5) * 90).toFixed(0)}px`);
+      img.style.setProperty("--rot", `${((Math.random() - 0.5) * 180).toFixed(0)}deg`);
+      img.style.animationDelay = `${(Math.random() * 0.65).toFixed(2)}s`;
+      els.burstLayer.appendChild(img);
+      window.setTimeout(() => img.remove(), 4000);
+    }
+  }
+
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    const words = String(text || "").split(" ");
+    let line = "";
+    let lineCount = 0;
+    for (let i = 0; i < words.length; i++) {
+      const testLine = line + words[i] + " ";
+      if (ctx.measureText(testLine).width > maxWidth && line) {
+        lineCount++;
+        if (maxLines && lineCount >= maxLines) {
+          ctx.fillText(line.trim() + "…", x, y);
+          return y + lineHeight;
+        }
+        ctx.fillText(line.trim(), x, y);
+        line = words[i] + " ";
+        y += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    if (line.trim()) {
+      ctx.fillText(line.trim(), x, y);
+      y += lineHeight;
+    }
+    return y;
+  }
+
+  function downloadResultPng() {
+    if (!currentResult) {
+      showToast("Cek pasangan dulu sebelum menyimpan PNG.");
+      return;
+    }
+    const themeObj = THEMES.find((t) => t.id === currentTheme) || THEMES[0];
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1920;
+    const ctx = canvas.getContext("2d");
+
+    // Background gradient
+    const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
+    bg.addColorStop(0, themeObj.bg1);
+    bg.addColorStop(0.5, themeObj.bg2);
+    bg.addColorStop(1, themeObj.bg1);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Soft glow orbs
+    const orb1 = ctx.createRadialGradient(240, 380, 20, 240, 380, 420);
+    orb1.addColorStop(0, themeObj.accent1 + "55");
+    orb1.addColorStop(1, "transparent");
+    ctx.fillStyle = orb1;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    const orb2 = ctx.createRadialGradient(840, 1420, 20, 840, 1420, 460);
+    orb2.addColorStop(0, themeObj.accent2 + "55");
+    orb2.addColorStop(1, "transparent");
+    ctx.fillStyle = orb2;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Brand Title
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 58px sans-serif";
+    ctx.fillText("JODOH AI", 540, 175);
+    ctx.fillStyle = themeObj.accent1;
+    ctx.font = "700 30px sans-serif";
+    const modeLabel =
+      currentResult.mode === "weton"
+        ? "CEK WETON PRIMBON"
+        : currentResult.mode === "zodiak"
+        ? "CEK ZODIAK"
+        : "CEK KECOCOKAN NAMA";
+    ctx.fillText(modeLabel, 540, 228);
+
+    // Circular Neon Gauge
+    const cx = 540;
+    const cy = 530;
+    const r = 210;
+    ctx.lineWidth = 30;
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const gaugeGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    gaugeGrad.addColorStop(0, themeObj.accent1);
+    gaugeGrad.addColorStop(1, themeObj.accent2);
+    ctx.strokeStyle = gaugeGrad;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * currentResult.score) / 100);
+    ctx.stroke();
+
+    // Score text
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "900 164px sans-serif";
+    ctx.fillText(`${currentResult.score}%`, cx, cy + 44);
+    ctx.fillStyle = "#e8d2f4";
+    ctx.font = "700 26px sans-serif";
+    ctx.fillText("KECOCOKAN", cx, cy + 104);
+
+    // Category Pill
+    ctx.fillStyle = gaugeGrad;
+    const pillW = Math.min(820, Math.max(420, ctx.measureText(currentResult.category).width + 240));
+    ctx.beginPath();
+    ctx.roundRect(540 - pillW / 2, 815, pillW, 86, 43);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 42px sans-serif";
+    ctx.fillText(currentResult.category, 540, 873);
+
+    // Couple Names
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 62px sans-serif";
+    ctx.fillText(`${currentResult.nameOne} ❤ ${currentResult.nameTwo}`, 540, 1020);
+
+    // Optional breakdown
+    if (currentResult.mode === "weton" && currentResult.wetonOne) {
+      ctx.fillStyle = themeObj.accent1;
+      ctx.font = "700 32px sans-serif";
+      ctx.fillText(
+        `${currentResult.wetonOne.label} (${currentResult.wetonOne.neptu}) + ${currentResult.wetonTwo.label} (${currentResult.wetonTwo.neptu}) = Neptu ${currentResult.totalNeptu}`,
+        540,
+        1088
+      );
+    } else if (currentResult.mode === "zodiak" && currentResult.z1) {
+      ctx.fillStyle = themeObj.accent1;
+      ctx.font = "700 32px sans-serif";
+      ctx.fillText(
+        `${currentResult.z1.element}  ×  ${currentResult.z2.element}`,
+        540,
+        1088
+      );
+    }
+
+    // Card 1: Ramalan
+    ctx.fillStyle = "rgba(255,255,255,0.07)";
+    ctx.beginPath();
+    ctx.roundRect(90, 1145, 900, 270, 32);
+    ctx.fill();
+    ctx.textAlign = "left";
+    ctx.fillStyle = themeObj.accent1;
+    ctx.font = "800 28px sans-serif";
+    ctx.fillText(currentResult.mode === "weton" ? "ARTI WETON PRIMBON" : "RAMALAN ASMARA", 140, 1205);
+    ctx.fillStyle = "#fdf2fa";
+    ctx.font = "500 34px sans-serif";
+    wrapCanvasText(ctx, currentResult.ramalan, 140, 1265, 800, 48, 4);
+
+    // Card 2: Pesan
+    ctx.fillStyle = "rgba(255,255,255,0.09)";
+    ctx.beginPath();
+    ctx.roundRect(90, 1455, 900, 250, 32);
+    ctx.fill();
+    ctx.fillStyle = themeObj.accent1;
+    ctx.font = "800 28px sans-serif";
+    ctx.fillText(currentResult.mode === "weton" ? "PESAN BIJAK" : "PESAN ROMANTIS", 140, 1515);
+    ctx.fillStyle = "#fdf2fa";
+    ctx.font = "500 34px sans-serif";
+    wrapCanvasText(ctx, currentResult.pesan, 140, 1575, 800, 48, 3);
+
+    // Footer
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(255,255,255,0.6)";
+    ctx.font = "700 28px sans-serif";
+    ctx.fillText("JODOH AI • LIVE Edition", 540, 1825);
+
+    const safeA = currentResult.nameOne.replace(/[^a-z0-9]/gi, "-").toLowerCase();
+    const safeB = currentResult.nameTwo.replace(/[^a-z0-9]/gi, "-").toLowerCase();
+    const link = document.createElement("a");
+    link.download = `jodoh-ai-${safeA}-${safeB}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    showToast("Kartu hasil PNG berhasil diunduh!");
+  }
+
+  function applyTheme(themeId) {
+    currentTheme = themeId;
+    if (themeId === "pink") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", themeId);
+    }
+    try {
+      window.localStorage.setItem(THEME_KEY, themeId);
+    } catch (err) {}
+  }
+
+  function saveQueue() {
+    try {
+      window.localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+    } catch (err) {}
+  }
+
+  function initLiveUpgrades() {
+    const tabZodiak = document.getElementById("tab-zodiak");
+    const zodiakForm = document.getElementById("zodiak-form");
+    const zDateOne = document.getElementById("zdate-one");
+    const zDateTwo = document.getElementById("zdate-two");
+    const zNameOne = document.getElementById("zodiak-name-one");
+    const zNameTwo = document.getElementById("zodiak-name-two");
+    const zPrevOne = document.getElementById("zodiak-preview-one");
+    const zPrevTwo = document.getElementById("zodiak-preview-two");
+    const zErrOne = document.getElementById("zodiak-error-one");
+    const zErrTwo = document.getElementById("zodiak-error-two");
+    const legendZodiak = document.getElementById("legend-zodiak");
+    const btnCheckZodiak = document.getElementById("btn-check-zodiak");
+    const btnZodiakNext = document.getElementById("btn-zodiak-next");
+    const btnZodiakReset = document.getElementById("btn-zodiak-reset");
+
+    const btnSound = document.getElementById("btn-sound");
+    const iconSoundOn = document.getElementById("icon-sound-on");
+    const iconSoundOff = document.getElementById("icon-sound-off");
+    const btnTheme = document.getElementById("btn-theme");
+    const btnHeartShower = document.getElementById("btn-heart-shower");
+    const btnSavePng = document.getElementById("btn-save-png");
+
+    const dtabHistory = document.getElementById("dtab-history");
+    const dtabQueue = document.getElementById("dtab-queue");
+    const dtabTop = document.getElementById("dtab-top");
+    const dviewHistory = document.getElementById("dview-history");
+    const dviewQueue = document.getElementById("dview-queue");
+    const dviewTop = document.getElementById("dview-top");
+
+    const queueForm = document.getElementById("queue-form");
+    const queueOne = document.getElementById("queue-one");
+    const queueTwo = document.getElementById("queue-two");
+    const queueBadge = document.getElementById("queue-badge");
+    const queueList = document.getElementById("queue-list");
+    const btnQueueCallNext = document.getElementById("btn-queue-call-next");
+    const btnQueueClear = document.getElementById("btn-queue-clear");
+    const topList = document.getElementById("top-list");
+
+    // Apply saved theme & sound state
+    applyTheme(currentTheme);
+    const syncSoundUI = () => {
+      btnSound.setAttribute("aria-pressed", String(soundEnabled));
+      iconSoundOn.hidden = !soundEnabled;
+      iconSoundOff.hidden = soundEnabled;
+    };
+    syncSoundUI();
+
+    btnSound.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      syncSoundUI();
+      try {
+        window.localStorage.setItem(SOUND_KEY, soundEnabled ? "on" : "off");
+      } catch (err) {}
+      if (soundEnabled) playPopSound();
+      showToast(soundEnabled ? "Efek suara: ON" : "Efek suara: OFF");
+    });
+
+    btnTheme.addEventListener("click", () => {
+      const idx = THEMES.findIndex((t) => t.id === currentTheme);
+      const next = THEMES[(idx + 1) % THEMES.length];
+      applyTheme(next.id);
+      playPopSound();
+      showToast(`Tema: ${next.label}`);
+    });
+
+    btnHeartShower.addEventListener("click", triggerHeartShower);
+    btnSavePng.addEventListener("click", downloadResultPng);
+
+    // Override mode switch cleanly to include Zodiak
+    const origSwitchMode = switchMode;
+    const activateZodiak = () => {
+      activeMode = "zodiak";
+      els.tabNama.classList.remove("active");
+      els.tabNama.setAttribute("aria-selected", "false");
+      els.tabWeton.classList.remove("active");
+      els.tabWeton.setAttribute("aria-selected", "false");
+      tabZodiak.classList.add("active");
+      tabZodiak.setAttribute("aria-selected", "true");
+
+      els.form.hidden = true;
+      els.wetonForm.hidden = true;
+      zodiakForm.hidden = false;
+
+      els.legendNama.hidden = true;
+      els.legendWeton.hidden = true;
+      legendZodiak.hidden = false;
+
+      els.inputHeading.textContent = "Masukkan Tanggal Lahir";
+      els.idleTitle.textContent = "Siap Cek Zodiak LIVE!";
+      els.idleText.innerHTML = "Pilih dua tanggal lahir untuk melihat kecocokan elemen &amp; bintang pasangan.";
+      els.wetonBreakdown.hidden = true;
+      els.resultContent.hidden = true;
+      els.resultIdle.hidden = false;
+      currentResult = null;
+    };
+
+    const deactivateZodiak = () => {
+      tabZodiak.classList.remove("active");
+      tabZodiak.setAttribute("aria-selected", "false");
+      zodiakForm.hidden = true;
+      legendZodiak.hidden = true;
+    };
+
+    els.tabNama.addEventListener("click", () => {
+      deactivateZodiak();
+      playPopSound();
+    }, true);
+    els.tabWeton.addEventListener("click", () => {
+      deactivateZodiak();
+      playPopSound();
+    }, true);
+    tabZodiak.addEventListener("click", () => {
+      activateZodiak();
+      playPopSound();
+    });
+
+    const updateZPrev = (inputEl, chipEl) => {
+      const z = getZodiacFromDate(inputEl.value);
+      if (!z) {
+        chipEl.hidden = true;
+        return;
+      }
+      chipEl.textContent = `${z.symbol} ${z.name} • ${z.element}`;
+      chipEl.hidden = false;
+    };
+    zDateOne.addEventListener("input", () => {
+      updateZPrev(zDateOne, zPrevOne);
+      zErrOne.textContent = "";
+    });
+    zDateTwo.addEventListener("input", () => {
+      updateZPrev(zDateTwo, zPrevTwo);
+      zErrTwo.textContent = "";
+    });
+
+    zodiakForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      btnCheckZodiak.classList.remove("pulse-click");
+      void btnCheckZodiak.offsetWidth;
+      btnCheckZodiak.classList.add("pulse-click");
+
+      const z1 = getZodiacFromDate(zDateOne.value);
+      const z2 = getZodiacFromDate(zDateTwo.value);
+      zErrOne.textContent = z1 ? "" : "Pilih tanggal lahir pertama.";
+      zErrTwo.textContent = z2 ? "" : "Pilih tanggal lahir pasangan.";
+      if (!z1 || !z2) return;
+
+      const res = calculateZodiacMatch(zDateOne.value, zDateTwo.value, zNameOne.value, zNameTwo.value);
+      addToHistory(res);
+      displayResult(res, true);
+      els.wetonDetailOne.textContent = `${res.z1.symbol} ${res.z1.name}`;
+      els.wetonDetailTwo.textContent = `${res.z2.symbol} ${res.z2.name}`;
+      els.wetonDetailTotal.textContent = `${res.z1.element} × ${res.z2.element}`;
+      els.wetonBreakdown.hidden = false;
+      playResultFanfare(res.score);
+      renderTopLive();
+    });
+
+    const resetZodiakFields = (toIdle) => {
+      zDateOne.value = "";
+      zDateTwo.value = "";
+      zNameOne.value = "";
+      zNameTwo.value = "";
+      zPrevOne.hidden = true;
+      zPrevTwo.hidden = true;
+      zErrOne.textContent = "";
+      zErrTwo.textContent = "";
+      if (toIdle) {
+        currentResult = null;
+        els.wetonBreakdown.hidden = true;
+        els.resultContent.hidden = true;
+        els.resultIdle.hidden = false;
+      }
+      zDateOne.focus();
+    };
+    btnZodiakNext.addEventListener("click", () => resetZodiakFields(false));
+    btnZodiakReset.addEventListener("click", () => {
+      resetZodiakFields(true);
+      showToast("Tampilan telah direset.");
+    });
+
+    // Sound on Nama & Weton checks
+    els.form.addEventListener("submit", () => {
+      setTimeout(() => {
+        if (currentResult && currentResult.mode === "nama") {
+          playResultFanfare(currentResult.score);
+          renderTopLive();
+        }
+      }, 20);
+    });
+    els.wetonForm.addEventListener("submit", () => {
+      setTimeout(() => {
+        if (currentResult && currentResult.mode === "weton") {
+          playResultFanfare(currentResult.score);
+          renderTopLive();
+        }
+      }, 20);
+    });
+
+    // Drawer Tabs (Riwayat / Antrean / Top LIVE)
+    const switchDrawerTab = (tab) => {
+      const isH = tab === "history";
+      const isQ = tab === "queue";
+      const isT = tab === "top";
+      dtabHistory.classList.toggle("active", isH);
+      dtabQueue.classList.toggle("active", isQ);
+      dtabTop.classList.toggle("active", isT);
+      dtabHistory.setAttribute("aria-selected", String(isH));
+      dtabQueue.setAttribute("aria-selected", String(isQ));
+      dtabTop.setAttribute("aria-selected", String(isT));
+      dviewHistory.hidden = !isH;
+      dviewQueue.hidden = !isQ;
+      dviewTop.hidden = !isT;
+      if (isT) renderTopLive();
+    };
+    dtabHistory.addEventListener("click", () => switchDrawerTab("history"));
+    dtabQueue.addEventListener("click", () => switchDrawerTab("queue"));
+    dtabTop.addEventListener("click", () => switchDrawerTab("top"));
+
+    // Queue Logic
+    const callQueuePair = (index) => {
+      const item = queue[index];
+      if (!item) return;
+      queue.splice(index, 1);
+      saveQueue();
+      renderQueue();
+      deactivateZodiak();
+      origSwitchMode("nama");
+      els.nameOne.value = item.nameOne;
+      els.nameTwo.value = item.nameTwo;
+      updateCharCounter(els.nameOne, els.countOne);
+      updateCharCounter(els.nameTwo, els.countTwo);
+      clearFieldErrors();
+      const res = calculateMatch(item.nameOne, item.nameTwo);
+      addToHistory(res);
+      displayResult(res, true);
+      playResultFanfare(res.score);
+      renderTopLive();
+      closeHistoryDrawer();
+    };
+
+    const renderQueue = () => {
+      queueBadge.textContent = String(queue.length);
+      btnQueueCallNext.disabled = queue.length === 0;
+      btnQueueClear.disabled = queue.length === 0;
+      queueList.innerHTML = "";
+      if (queue.length === 0) {
+        const p = document.createElement("p");
+        p.className = "history-empty";
+        p.textContent = "Antrean penonton masih kosong. Catat komentar yang minta dicek di sini!";
+        queueList.appendChild(p);
+        return;
+      }
+      queue.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "queue-item";
+        const label = document.createElement("div");
+        label.className = "queue-item-names";
+        label.textContent = `${idx + 1}. ${item.nameOne} ❤ ${item.nameTwo}`;
+        const actions = document.createElement("div");
+        actions.className = "queue-item-actions";
+        const btnCall = document.createElement("button");
+        btnCall.type = "button";
+        btnCall.className = "btn-mini";
+        btnCall.textContent = "Cek";
+        btnCall.addEventListener("click", () => callQueuePair(idx));
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "btn-mini btn-mini-del";
+        btnDel.textContent = "×";
+        btnDel.addEventListener("click", () => {
+          queue.splice(idx, 1);
+          saveQueue();
+          renderQueue();
+        });
+        actions.appendChild(btnCall);
+        actions.appendChild(btnDel);
+        row.appendChild(label);
+        row.appendChild(actions);
+        queueList.appendChild(row);
+      });
+    };
+
+    queueForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const n1 = formatDisplayName(queueOne.value);
+      const n2 = formatDisplayName(queueTwo.value);
+      if (!n1 || !n2) {
+        showToast("Isi kedua nama untuk antrean.");
+        return;
+      }
+      queue.push({ nameOne: n1, nameTwo: n2 });
+      saveQueue();
+      renderQueue();
+      queueOne.value = "";
+      queueTwo.value = "";
+      queueOne.focus();
+      playPopSound();
+      showToast(`${n1} & ${n2} masuk antrean!`);
+    });
+
+    btnQueueCallNext.addEventListener("click", () => callQueuePair(0));
+    btnQueueClear.addEventListener("click", () => {
+      queue = [];
+      saveQueue();
+      renderQueue();
+      showToast("Antrean dikosongkan.");
+    });
+
+    // Leaderboard Top LIVE Hari Ini
+    const renderTopLive = () => {
+      const todayStr = new Date().toDateString();
+      const todays = history
+        .filter((item) => new Date(item.timestamp || 0).toDateString() === todayStr)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+
+      topList.innerHTML = "";
+      if (todays.length === 0) {
+        const p = document.createElement("p");
+        p.className = "history-empty";
+        p.textContent = "Belum ada pasangan yang dicek hari ini.";
+        topList.appendChild(p);
+        return;
+      }
+
+      todays.forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "history-item";
+        btn.addEventListener("click", () => {
+          if (item.mode === "zodiak" && item.dateOne && item.dateTwo) {
+            activateZodiak();
+            const res = calculateZodiacMatch(item.dateOne, item.dateTwo, item.rawNameOne || "", item.rawNameTwo || "");
+            displayResult(res, false);
+            els.wetonDetailOne.textContent = `${res.z1.symbol} ${res.z1.name}`;
+            els.wetonDetailTwo.textContent = `${res.z2.symbol} ${res.z2.name}`;
+            els.wetonDetailTotal.textContent = `${res.z1.element} × ${res.z2.element}`;
+            els.wetonBreakdown.hidden = false;
+          } else if (item.mode === "weton" && item.dateOne && item.dateTwo) {
+            deactivateZodiak();
+            origSwitchMode("weton");
+            const res = calculateWetonMatch(item.dateOne, item.dateTwo, item.rawNameOne || "", item.rawNameTwo || "");
+            displayResult(res, false);
+          } else {
+            deactivateZodiak();
+            origSwitchMode("nama");
+            const res = calculateMatch(item.nameOne, item.nameTwo);
+            displayResult(res, false);
+          }
+          closeHistoryDrawer();
+        });
+
+        const rank = document.createElement("span");
+        rank.className = `rank-badge rank-${idx + 1}`;
+        rank.textContent = `#${idx + 1}`;
+
+        const meta = document.createElement("div");
+        meta.className = "history-meta";
+        meta.style.flex = "1";
+        const names = document.createElement("div");
+        names.className = "history-names";
+        names.textContent = `${item.nameOne} ❤ ${item.nameTwo}`;
+        const sub = document.createElement("div");
+        sub.className = "history-sub";
+        const tag = item.mode === "weton" ? "WETON" : item.mode === "zodiak" ? "ZODIAK" : "NAMA";
+        sub.textContent = `${tag} • ${item.category}`;
+        meta.appendChild(names);
+        meta.appendChild(sub);
+
+        const badge = document.createElement("span");
+        badge.className = "history-score";
+        badge.textContent = `${item.score}%`;
+
+        btn.appendChild(rank);
+        btn.appendChild(meta);
+        btn.appendChild(badge);
+        topList.appendChild(btn);
+      });
+    };
+
+    renderQueue();
+    renderTopLive();
+  }
+
+  /* ---------------------------------------------------------
      Initialize
      --------------------------------------------------------- */
   function init() {
@@ -1297,6 +2084,7 @@
     renderHistory();
     initFloatingHearts();
     bindEvents();
+    initLiveUpgrades();
   }
 
   init();
