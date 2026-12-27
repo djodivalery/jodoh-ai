@@ -212,6 +212,25 @@
     btnCheck: document.getElementById("btn-check"),
     btnNext: document.getElementById("btn-next"),
     btnNextInline: document.getElementById("btn-next-inline"),
+    tabNama: document.getElementById("tab-nama"),
+    tabWeton: document.getElementById("tab-weton"),
+    inputHeading: document.getElementById("input-heading"),
+    panelDesc: document.querySelector(".panel-desc"),
+    liveTipText: document.getElementById("live-tip-text"),
+
+    wetonForm: document.getElementById("weton-form"),
+    dateOne: document.getElementById("date-one"),
+    dateTwo: document.getElementById("date-two"),
+    wetonNameOne: document.getElementById("weton-name-one"),
+    wetonNameTwo: document.getElementById("weton-name-two"),
+    wetonPreviewOne: document.getElementById("weton-preview-one"),
+    wetonPreviewTwo: document.getElementById("weton-preview-two"),
+    wetonErrorOne: document.getElementById("weton-error-one"),
+    wetonErrorTwo: document.getElementById("weton-error-two"),
+    btnCheckWeton: document.getElementById("btn-check-weton"),
+    btnWetonNext: document.getElementById("btn-weton-next"),
+    btnWetonReset: document.getElementById("btn-weton-reset"),
+
     btnReset: document.getElementById("btn-reset"),
     btnCopy: document.getElementById("btn-copy"),
     btnFullscreen: document.getElementById("btn-fullscreen"),
@@ -220,13 +239,23 @@
     labelFullscreen: document.getElementById("label-fullscreen"),
 
     resultIdle: document.getElementById("result-idle"),
+    idleTitle: document.getElementById("idle-title"),
+    idleText: document.getElementById("idle-text"),
+    legendNama: document.getElementById("legend-nama"),
+    legendWeton: document.getElementById("legend-weton"),
     resultContent: document.getElementById("result-content"),
     resNameOne: document.getElementById("res-name-one"),
     resNameTwo: document.getElementById("res-name-two"),
+    wetonBreakdown: document.getElementById("weton-breakdown"),
+    wetonDetailOne: document.getElementById("weton-detail-one"),
+    wetonDetailTwo: document.getElementById("weton-detail-two"),
+    wetonDetailTotal: document.getElementById("weton-detail-total"),
     resScore: document.getElementById("res-score"),
     gaugeProgress: document.getElementById("gauge-progress"),
     resCategory: document.getElementById("res-category"),
     resTagline: document.getElementById("res-tagline"),
+    resCardOneTitle: document.getElementById("res-card-one-title"),
+    resCardTwoTitle: document.getElementById("res-card-two-title"),
     resRamalan: document.getElementById("res-ramalan"),
     resPesan: document.getElementById("res-pesan"),
 
@@ -247,8 +276,85 @@
   };
 
   /* ---------------------------------------------------------
+     Primbon Jawa Weton Constants (Anchor: 17 Agu 1945 = Jumat Legi)
+     --------------------------------------------------------- */
+  const WETON_ANCHOR_UTC = Date.UTC(1945, 7, 17); // 1945-08-17 = Jumat Legi
+  const HARI_NAMES = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const NEPTU_HARI = [5, 4, 3, 7, 8, 6, 9];
+  const PASARAN_NAMES = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"];
+  const NEPTU_PASARAN = [5, 9, 7, 4, 8];
+
+  const WETON_RESULTS = {
+    1: {
+      name: "PEGAT",
+      tier: 1,
+      score: 32,
+      tagline: "Ada ujian komunikasi & ego. Perlu kesabaran ekstra agar tetap utuh.",
+      ramalan: "Dalam Primbon Jawa, hitungan Pegat menandakan pasangan berpotensi menghadapi tantangan dari perbedaan prinsip, ekonomi, atau campur tangan sekitar. Ini bukan vonis akhir, melainkan pengingat agar kalian lebih matang dalam mengambil keputusan bersama.",
+      pesan: "Kunci melewati Pegat adalah saling mendengar tanpa menghakimi, menjaga doa, dan selalu mendahulukan musyawarah daripada emosi."
+    },
+    2: {
+      name: "RATU",
+      tier: 5,
+      score: 94,
+      tagline: "Sangat serasi, disegani & penuh kebahagiaan! Auranya bak raja dan ratu.",
+      ramalan: "Ratu adalah salah satu hitungan terbaik dalam Primbon Jawa! Pasangan ini dipercaya punya karisma kuat, rumah tangga harmonis, saling menghormati, dan mudah membawa energi positif bagi orang-orang di sekitar.",
+      pesan: "Pertahankan kerendahan hati dan rasa saling menghargai agar kebahagiaan besar ini terus mengalir dari tahun ke tahun."
+    },
+    3: {
+      name: "JODOH",
+      tier: 5,
+      score: 96,
+      tagline: "Benar-benar berjodoh! Saling melengkapi & klik luar dalam.",
+      ramalan: "Sesuai namanya, hitungan Jodoh menandakan kalian sangat cocok satu sama lain. Baik dalam suka maupun duka, pasangan ini cenderung mampu menerima kekurangan, saling mendukung impian, dan membangun hubungan yang awet.",
+      pesan: "Rawat rasa syukur setiap hari—jodoh terbaik bukan hanya yang ditakdirkan bertemu, tetapi yang terus saling menjaga dengan tulus."
+    },
+    4: {
+      name: "TOPO",
+      tier: 3,
+      score: 64,
+      tagline: "Awal penuh perjuangan, tapi berbuah manis & mapan di akhir.",
+      ramalan: "Dalam Primbon Jawa, Topo berarti kalian mungkin mengalami fase ujian atau penyesuaian di awal hubungan. Namun jika berhasil bertahan bersama, masa depan pasangan ini diprediksi jauh lebih tenang, sejahtera, dan penuh kebahagiaan.",
+      pesan: "Jangan mudah menyerah saat badai datang di awal; proses menempa kalian menjadi pasangan paling tangguh di masa depan."
+    },
+    5: {
+      name: "TINARI",
+      tier: 4,
+      score: 82,
+      tagline: "Murah rezeki, penuh tawa & sering dinaungi keberuntungan!",
+      ramalan: "Tinari adalah pertanda baik yang membawa kemudahan rezeki dan kebahagiaan. Pasangan ini cenderung tidak pernah kehabisan jalan saat menghadapi kesulitan, karena selalu ada saja peluang dan bantuan baik yang datang.",
+      pesan: "Teruslah berbagi kebaikan dan menjaga kekompakan—energi positif kalian adalah magnet terbaik bagi keberuntungan bersama."
+    },
+    6: {
+      name: "PADU",
+      tier: 2,
+      score: 48,
+      tagline: "Sering beda pendapat kecil, tapi tetap bisa kuat jika saling mengalah.",
+      ramalan: "Padu menandakan pasangan yang kerap mengalami perdebatan dari hal-hal sepele. Meski begitu, pertengkaran kecil ini biasanya tidak sampai memisahkan selama keduanya masih mau saling memaafkan dan menurunkan ego.",
+      pesan: "Pilih menjadi tenang daripada sekadar menang berdebat. Pelukan hangat sering kali jauh lebih cepat menyelesaikan masalah."
+    },
+    7: {
+      name: "SUJANAN",
+      tier: 1,
+      score: 38,
+      tagline: "Waspada salah paham & cemburu berlebihan. Jaga kepercayaan!",
+      ramalan: "Menurut Primbon Jawa, Sujanan mengingatkan pasangan agar berhati-hati terhadap rasa curiga, salah paham, atau godaan pihak luar. Keterbukaan penuh adalah benteng paling ampuh untuk menjaga ketenangan hati berdua.",
+      pesan: "Bangun kepercayaan dengan kejujuran kecil setiap hari, dan biasakan klarifikasi langsung daripada menebak-nebak."
+    },
+    8: {
+      name: "PESTHI",
+      tier: 5,
+      score: 92,
+      tagline: "Rukun, tenteram, damai & langgeng hingga menua bersama!",
+      ramalan: "Pesthi melambangkan keharmonisan yang stabil dan menenangkan. Pasangan ini dipercaya mampu menjaga kedamaian rumah tangga meski menghadapi berbagai persoalan hidup, karena fondasi rasa sayangnya kuat dan dewasa.",
+      pesan: "Jadikan rumah dan hati satu sama lain sebagai tempat pulang paling damai di dunia. Selamat, hitungan kalian sangat teduh!"
+    }
+  };
+
+  /* ---------------------------------------------------------
      State
      --------------------------------------------------------- */
+  let activeMode = "nama"; // "nama" | "weton"
   let history = loadHistory();
   let currentResult = null;
   let scoreAnimFrame = null;
@@ -321,6 +427,7 @@
     const pesan = category.pesan[pesanHash % category.pesan.length];
 
     return {
+      mode: "nama",
       pairKey,
       nameOne,
       nameTwo,
@@ -332,6 +439,169 @@
       pesan,
       timestamp: Date.now()
     };
+  }
+
+  /* ---------------------------------------------------------
+     Primbon Jawa Weton Engine (UTC-safe, 100% Offline)
+     --------------------------------------------------------- */
+  function computeWetonFromDate(dateStr) {
+    if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+      return null;
+    }
+    const parts = dateStr.split("-").map(Number);
+    const year = parts[0];
+    const month = parts[1];
+    const day = parts[2];
+    const targetUTC = Date.UTC(year, month - 1, day);
+    const checkDate = new Date(targetUTC);
+    if (
+      checkDate.getUTCFullYear() !== year ||
+      checkDate.getUTCMonth() !== month - 1 ||
+      checkDate.getUTCDate() !== day
+    ) {
+      return null;
+    }
+
+    const diffDays = Math.round((targetUTC - WETON_ANCHOR_UTC) / 86400000);
+    const hariIdx = checkDate.getUTCDay();
+    const pasaranIdx = ((diffDays % 5) + 5) % 5;
+
+    const hari = HARI_NAMES[hariIdx];
+    const pasaran = PASARAN_NAMES[pasaranIdx];
+    const neptuHari = NEPTU_HARI[hariIdx];
+    const neptuPasaran = NEPTU_PASARAN[pasaranIdx];
+    const neptu = neptuHari + neptuPasaran;
+
+    return {
+      dateStr,
+      hari,
+      pasaran,
+      label: `${hari} ${pasaran}`,
+      neptuHari,
+      neptuPasaran,
+      neptu
+    };
+  }
+
+  function updateWetonPreview(inputEl, chipEl) {
+    const info = computeWetonFromDate(inputEl.value);
+    if (!info) {
+      chipEl.hidden = true;
+      chipEl.textContent = "-";
+      return;
+    }
+    chipEl.textContent = `${info.label} • Neptu ${info.neptu}`;
+    chipEl.hidden = false;
+  }
+
+  function clearWetonErrors() {
+    els.wetonErrorOne.textContent = "";
+    els.wetonErrorTwo.textContent = "";
+    els.dateOne.classList.remove("invalid");
+    els.dateTwo.classList.remove("invalid");
+  }
+
+  function validateWetonInputs() {
+    clearWetonErrors();
+    let valid = true;
+
+    const w1 = computeWetonFromDate(els.dateOne.value);
+    const w2 = computeWetonFromDate(els.dateTwo.value);
+
+    if (!w1) {
+      els.wetonErrorOne.textContent = "Pilih tanggal lahir pertama yang valid.";
+      els.dateOne.classList.add("invalid");
+      valid = false;
+    }
+    if (!w2) {
+      els.wetonErrorTwo.textContent = "Pilih tanggal lahir pasangan yang valid.";
+      els.dateTwo.classList.add("invalid");
+      valid = false;
+    }
+
+    if (!valid) {
+      if (!w1) els.dateOne.focus();
+      else if (!w2) els.dateTwo.focus();
+    }
+    return valid;
+  }
+
+  function calculateWetonMatch(dateOneStr, dateTwoStr, rawNameOne, rawNameTwo) {
+    const wetonOne = computeWetonFromDate(dateOneStr);
+    const wetonTwo = computeWetonFromDate(dateTwoStr);
+    const totalNeptu = wetonOne.neptu + wetonTwo.neptu;
+    const remainder = totalNeptu % 8 === 0 ? 8 : totalNeptu % 8;
+    const info = WETON_RESULTS[remainder];
+
+    const nameOne = formatDisplayName(rawNameOne) || wetonOne.label;
+    const nameTwo = formatDisplayName(rawNameTwo) || wetonTwo.label;
+
+    const sortedDates =
+      dateOneStr < dateTwoStr ? `${dateOneStr}||${dateTwoStr}` : `${dateTwoStr}||${dateOneStr}`;
+    const pairKey = `weton:${sortedDates}:${normalizeName(rawNameOne)}:${normalizeName(rawNameTwo)}`;
+
+    return {
+      mode: "weton",
+      pairKey,
+      nameOne,
+      nameTwo,
+      dateOne: dateOneStr,
+      dateTwo: dateTwoStr,
+      rawNameOne: formatDisplayName(rawNameOne),
+      rawNameTwo: formatDisplayName(rawNameTwo),
+      wetonOne,
+      wetonTwo,
+      totalNeptu,
+      remainder,
+      score: info.score,
+      tier: info.tier,
+      category: `${info.name} (Sisa ${remainder})`,
+      tagline: info.tagline,
+      ramalan: info.ramalan,
+      pesan: info.pesan,
+      timestamp: Date.now()
+    };
+  }
+
+  function switchMode(mode) {
+    if (mode !== "nama" && mode !== "weton") return;
+    activeMode = mode;
+
+    const isWeton = mode === "weton";
+    els.tabNama.classList.toggle("active", !isWeton);
+    els.tabNama.setAttribute("aria-selected", String(!isWeton));
+    els.tabWeton.classList.toggle("active", isWeton);
+    els.tabWeton.setAttribute("aria-selected", String(isWeton));
+
+    els.form.hidden = isWeton;
+    els.wetonForm.hidden = !isWeton;
+
+    els.inputHeading.textContent = isWeton ? "Masukkan Tanggal Lahir" : "Masukkan Dua Nama";
+    els.panelDesc.textContent = isWeton
+      ? "Hitung weton Jawa & neptu pasangan berdasarkan Primbon tradisional."
+      : "Ketik nama kamu dan pasangan untuk melihat persentase & ramalan asmara.";
+    els.liveTipText.innerHTML = isWeton
+      ? "Nama panggilan bersifat opsional—bisa langsung pilih <strong>tanggal lahir</strong>."
+      : "Tekan <kbd>Enter</kbd> setelah mengetik nama kedua untuk hasil instan.";
+
+    els.idleTitle.textContent = isWeton ? "Siap Cek Weton Primbon!" : "Siap Cek Jodoh LIVE!";
+    els.idleText.innerHTML = isWeton
+      ? "Pilih dua tanggal lahir di samping lalu tekan <strong>CEK WETON</strong> untuk menghitung neptu &amp; artinya."
+      : "Masukkan dua nama di samping lalu tekan <strong>CEK KECOCOKAN</strong>. Pasangan yang sama selalu mendapatkan skor &amp; ramalan yang konsisten.";
+
+    els.legendNama.hidden = isWeton;
+    els.legendWeton.hidden = !isWeton;
+
+    // Return result stage cleanly to idle for the newly selected mode
+    if (scoreAnimFrame) {
+      cancelAnimationFrame(scoreAnimFrame);
+      scoreAnimFrame = null;
+    }
+    currentResult = null;
+    document.body.removeAttribute("data-tier");
+    els.wetonBreakdown.hidden = true;
+    els.resultContent.hidden = true;
+    els.resultIdle.hidden = false;
   }
 
   /* ---------------------------------------------------------
@@ -454,13 +724,32 @@
       btn.type = "button";
       btn.className = "history-item";
       btn.addEventListener("click", () => {
-        els.nameOne.value = item.nameOne;
-        els.nameTwo.value = item.nameTwo;
-        updateCharCounter(els.nameOne, els.countOne);
-        updateCharCounter(els.nameTwo, els.countTwo);
-        clearFieldErrors();
-        const freshResult = calculateMatch(item.nameOne, item.nameTwo);
-        displayResult(freshResult, false);
+        if (item.mode === "weton" && item.dateOne && item.dateTwo) {
+          switchMode("weton");
+          els.dateOne.value = item.dateOne;
+          els.dateTwo.value = item.dateTwo;
+          els.wetonNameOne.value = item.rawNameOne || "";
+          els.wetonNameTwo.value = item.rawNameTwo || "";
+          updateWetonPreview(els.dateOne, els.wetonPreviewOne);
+          updateWetonPreview(els.dateTwo, els.wetonPreviewTwo);
+          clearWetonErrors();
+          const freshWeton = calculateWetonMatch(
+            item.dateOne,
+            item.dateTwo,
+            item.rawNameOne || "",
+            item.rawNameTwo || ""
+          );
+          displayResult(freshWeton, false);
+        } else {
+          switchMode("nama");
+          els.nameOne.value = item.nameOne;
+          els.nameTwo.value = item.nameTwo;
+          updateCharCounter(els.nameOne, els.countOne);
+          updateCharCounter(els.nameTwo, els.countTwo);
+          clearFieldErrors();
+          const freshResult = calculateMatch(item.nameOne, item.nameTwo);
+          displayResult(freshResult, false);
+        }
         closeHistoryDrawer();
       });
 
@@ -469,7 +758,13 @@
 
       const names = document.createElement("div");
       names.className = "history-names";
-      names.textContent = `${item.nameOne} ❤ ${item.nameTwo}`;
+      if (item.mode === "weton") {
+        const tag = document.createElement("span");
+        tag.className = "history-mode-tag";
+        tag.textContent = "WETON";
+        names.appendChild(tag);
+      }
+      names.appendChild(document.createTextNode(`${item.nameOne} ❤ ${item.nameTwo}`));
 
       const sub = document.createElement("div");
       sub.className = "history-sub";
@@ -584,12 +879,24 @@
     currentResult = result;
     document.body.setAttribute("data-tier", String(result.tier));
 
+    const isWeton = result.mode === "weton";
     els.resNameOne.textContent = result.nameOne;
     els.resNameTwo.textContent = result.nameTwo;
     els.resCategory.textContent = result.category;
     els.resTagline.textContent = result.tagline;
+    els.resCardOneTitle.textContent = isWeton ? "Arti Weton Primbon" : "Ramalan Asmara";
+    els.resCardTwoTitle.textContent = isWeton ? "Pesan Bijak" : "Pesan Romantis";
     els.resRamalan.textContent = result.ramalan;
     els.resPesan.textContent = result.pesan;
+
+    if (isWeton && result.wetonOne && result.wetonTwo) {
+      els.wetonDetailOne.textContent = `${result.wetonOne.label} (${result.wetonOne.neptu})`;
+      els.wetonDetailTwo.textContent = `${result.wetonTwo.label} (${result.wetonTwo.neptu})`;
+      els.wetonDetailTotal.textContent = `Neptu ${result.totalNeptu}`;
+      els.wetonBreakdown.hidden = false;
+    } else {
+      els.wetonBreakdown.hidden = true;
+    }
 
     els.resultIdle.hidden = true;
     els.resultContent.hidden = false;
@@ -613,27 +920,50 @@
     }
     currentResult = null;
     document.body.removeAttribute("data-tier");
+    els.wetonBreakdown.hidden = true;
 
-    els.nameOne.value = "";
-    els.nameTwo.value = "";
-    updateCharCounter(els.nameOne, els.countOne);
-    updateCharCounter(els.nameTwo, els.countTwo);
-    clearFieldErrors();
+    if (activeMode === "weton") {
+      els.dateOne.value = "";
+      els.dateTwo.value = "";
+      els.wetonNameOne.value = "";
+      els.wetonNameTwo.value = "";
+      updateWetonPreview(els.dateOne, els.wetonPreviewOne);
+      updateWetonPreview(els.dateTwo, els.wetonPreviewTwo);
+      clearWetonErrors();
+      els.dateOne.focus();
+    } else {
+      els.nameOne.value = "";
+      els.nameTwo.value = "";
+      updateCharCounter(els.nameOne, els.countOne);
+      updateCharCounter(els.nameTwo, els.countTwo);
+      clearFieldErrors();
+      els.nameOne.focus();
+    }
 
     els.resScore.textContent = "0";
     els.gaugeProgress.style.strokeDashoffset = String(GAUGE_CIRCUMFERENCE);
     els.resultContent.hidden = true;
     els.resultIdle.hidden = false;
-    els.nameOne.focus();
   }
 
   function prepareNextPair() {
-    els.nameOne.value = "";
-    els.nameTwo.value = "";
-    updateCharCounter(els.nameOne, els.countOne);
-    updateCharCounter(els.nameTwo, els.countTwo);
-    clearFieldErrors();
-    els.nameOne.focus();
+    if (activeMode === "weton") {
+      els.dateOne.value = "";
+      els.dateTwo.value = "";
+      els.wetonNameOne.value = "";
+      els.wetonNameTwo.value = "";
+      updateWetonPreview(els.dateOne, els.wetonPreviewOne);
+      updateWetonPreview(els.dateTwo, els.wetonPreviewTwo);
+      clearWetonErrors();
+      els.dateOne.focus();
+    } else {
+      els.nameOne.value = "";
+      els.nameTwo.value = "";
+      updateCharCounter(els.nameOne, els.countOne);
+      updateCharCounter(els.nameTwo, els.countTwo);
+      clearFieldErrors();
+      els.nameOne.focus();
+    }
     showToast("Siap cek pasangan berikutnya!");
   }
 
@@ -660,15 +990,28 @@
       return;
     }
 
-    const text = [
-      "💖 HASIL JODOH AI 💖",
-      `${currentResult.nameOne} ❤ ${currentResult.nameTwo}`,
-      `Kecocokan: ${currentResult.score}% (${currentResult.category})`,
-      "",
-      `✨ Ramalan Asmara:\n${currentResult.ramalan}`,
-      "",
-      `💌 Pesan Romantis:\n${currentResult.pesan}`
-    ].join("\n");
+    const lines =
+      currentResult.mode === "weton"
+        ? [
+            "💖 HASIL CEK WETON — JODOH AI 💖",
+            `${currentResult.nameOne} ❤ ${currentResult.nameTwo}`,
+            `${currentResult.wetonOne.label} (${currentResult.wetonOne.neptu}) + ${currentResult.wetonTwo.label} (${currentResult.wetonTwo.neptu}) = Neptu ${currentResult.totalNeptu}`,
+            `Hasil Primbon: ${currentResult.category} (${currentResult.score}%)`,
+            "",
+            `✨ Arti Weton Primbon:\n${currentResult.ramalan}`,
+            "",
+            `💌 Pesan Bijak:\n${currentResult.pesan}`
+          ]
+        : [
+            "💖 HASIL JODOH AI 💖",
+            `${currentResult.nameOne} ❤ ${currentResult.nameTwo}`,
+            `Kecocokan: ${currentResult.score}% (${currentResult.category})`,
+            "",
+            `✨ Ramalan Asmara:\n${currentResult.ramalan}`,
+            "",
+            `💌 Pesan Romantis:\n${currentResult.pesan}`
+          ];
+    const text = lines.join("\n");
 
     const fallbackCopy = () => {
       const textarea = document.createElement("textarea");
@@ -819,6 +1162,9 @@
      Event Bindings
      --------------------------------------------------------- */
   function bindEvents() {
+    els.tabNama.addEventListener("click", () => switchMode("nama"));
+    els.tabWeton.addEventListener("click", () => switchMode("weton"));
+
     els.nameOne.addEventListener("input", () => {
       updateCharCounter(els.nameOne, els.countOne);
       if (els.errorOne.textContent) {
@@ -852,10 +1198,53 @@
       displayResult(result, true);
     });
 
+    els.dateOne.addEventListener("input", () => {
+      updateWetonPreview(els.dateOne, els.wetonPreviewOne);
+      if (els.wetonErrorOne.textContent) {
+        els.wetonErrorOne.textContent = "";
+        els.dateOne.classList.remove("invalid");
+      }
+    });
+
+    els.dateTwo.addEventListener("input", () => {
+      updateWetonPreview(els.dateTwo, els.wetonPreviewTwo);
+      if (els.wetonErrorTwo.textContent) {
+        els.wetonErrorTwo.textContent = "";
+        els.dateTwo.classList.remove("invalid");
+      }
+    });
+
+    els.wetonForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      els.btnCheckWeton.classList.remove("pulse-click");
+      void els.btnCheckWeton.offsetWidth;
+      els.btnCheckWeton.classList.add("pulse-click");
+
+      if (!validateWetonInputs()) {
+        return;
+      }
+
+      const result = calculateWetonMatch(
+        els.dateOne.value,
+        els.dateTwo.value,
+        els.wetonNameOne.value,
+        els.wetonNameTwo.value
+      );
+      addToHistory(result);
+      displayResult(result, true);
+    });
+
     els.btnNext.addEventListener("click", prepareNextPair);
+    els.btnWetonNext.addEventListener("click", prepareNextPair);
     els.btnNextInline.addEventListener("click", prepareNextPair);
 
     els.btnReset.addEventListener("click", () => {
+      resetToIdle();
+      showToast("Tampilan telah direset.");
+    });
+
+    els.btnWetonReset.addEventListener("click", () => {
       resetToIdle();
       showToast("Tampilan telah direset.");
     });

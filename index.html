@@ -26,8 +26,26 @@
         <img src="assets/logo-heart.svg" alt="Logo JODOH AI" class="brand-logo" width="46" height="46">
         <div class="brand-text">
           <h1>JODOH AI</h1>
-          <p class="brand-subtitle">Cek Kecocokan Nama &bull; Offline Edition</p>
+          <p class="brand-subtitle">Cek Nama &amp; Weton Jawa &bull; Offline Edition</p>
         </div>
+      </div>
+
+      <div class="mode-tabs" role="tablist" aria-label="Pilih mode pengecekan">
+        <button type="button" id="tab-nama" class="mode-tab active" role="tab" aria-selected="true" aria-controls="match-form">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+          </svg>
+          <span>Cek Nama</span>
+        </button>
+        <button type="button" id="tab-weton" class="mode-tab" role="tab" aria-selected="false" aria-controls="weton-form">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>Cek Weton</span>
+        </button>
       </div>
 
       <nav class="topbar-actions" aria-label="Kontrol utama">
@@ -146,9 +164,77 @@
           </div>
         </form>
 
+        <!-- Cek Weton Form -->
+        <form id="weton-form" novalidate autocomplete="off" hidden>
+          <div class="field-group">
+            <div class="weton-label-row">
+              <label for="date-one">Tanggal Lahir Pertama</label>
+              <span id="weton-preview-one" class="weton-chip" hidden>-</span>
+            </div>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <input type="date" id="date-one" name="dateOne" aria-describedby="weton-error-one" required>
+            </div>
+            <input type="text" id="weton-name-one" class="optional-name-input" maxlength="30" placeholder="Nama panggilan (opsional)">
+            <p id="weton-error-one" class="field-error" role="alert"></p>
+          </div>
+
+          <div class="heart-divider" aria-hidden="true">
+            <span class="divider-line"></span>
+            <img src="assets/heart-spark.svg" alt="" width="24" height="24" class="divider-heart">
+            <span class="divider-line"></span>
+          </div>
+
+          <div class="field-group">
+            <div class="weton-label-row">
+              <label for="date-two">Tanggal Lahir Pasangan</label>
+              <span id="weton-preview-two" class="weton-chip" hidden>-</span>
+            </div>
+            <div class="input-wrap">
+              <svg class="input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <input type="date" id="date-two" name="dateTwo" aria-describedby="weton-error-two" required>
+            </div>
+            <input type="text" id="weton-name-two" class="optional-name-input" maxlength="30" placeholder="Nama pasangan (opsional)">
+            <p id="weton-error-two" class="field-error" role="alert"></p>
+          </div>
+
+          <button type="submit" id="btn-check-weton" class="btn-primary">
+            <img src="assets/heart-spark.svg" alt="" width="22" height="22" class="btn-heart-icon" aria-hidden="true">
+            <span>CEK WETON</span>
+          </button>
+
+          <div class="secondary-row">
+            <button type="button" id="btn-weton-next" class="btn-secondary">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path>
+                <path d="m12 5 7 7-7 7"></path>
+              </svg>
+              <span>Pasangan Berikutnya</span>
+            </button>
+
+            <button type="button" id="btn-weton-reset" class="btn-secondary btn-subtle">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <span>Reset</span>
+            </button>
+          </div>
+        </form>
+
         <div class="live-tip">
           <span class="tip-label">LIVE TIP</span>
-          <span>Tekan <kbd>Enter</kbd> setelah mengetik nama kedua untuk hasil instan.</span>
+          <span id="live-tip-text">Tekan <kbd>Enter</kbd> setelah mengetik nama kedua untuk hasil instan.</span>
         </div>
       </section>
 
@@ -161,17 +247,27 @@
             <div class="pulse-ring ring-2" aria-hidden="true"></div>
             <img src="assets/logo-heart.svg" alt="Siap cek kecocokan" width="120" height="120" class="idle-heart">
           </div>
-          <h2 class="idle-title">Siap Cek Jodoh LIVE!</h2>
-          <p class="idle-text">
+          <h2 id="idle-title" class="idle-title">Siap Cek Jodoh LIVE!</h2>
+          <p id="idle-text" class="idle-text">
             Masukkan dua nama di samping lalu tekan <strong>CEK KECOCOKAN</strong>.
             Pasangan yang sama selalu mendapatkan skor &amp; ramalan yang konsisten.
           </p>
-          <div class="scale-legend" aria-label="Daftar kategori kecocokan">
+          <div id="legend-nama" class="scale-legend" aria-label="Daftar kategori kecocokan nama">
             <div class="legend-item"><span class="dot tier-1"></span>1–20% Perlu Pendekatan</div>
             <div class="legend-item"><span class="dot tier-2"></span>21–40% Mulai Tertarik</div>
             <div class="legend-item"><span class="dot tier-3"></span>41–60% Ada Kecocokan</div>
             <div class="legend-item"><span class="dot tier-4"></span>61–80% Cocok Banget</div>
             <div class="legend-item"><span class="dot tier-5"></span>81–100% Sangat Cocok</div>
+          </div>
+          <div id="legend-weton" class="scale-legend" aria-label="Daftar kategori primbon weton" hidden>
+            <div class="legend-item"><span class="dot tier-1"></span>1 Pegat</div>
+            <div class="legend-item"><span class="dot tier-5"></span>2 Ratu</div>
+            <div class="legend-item"><span class="dot tier-5"></span>3 Jodoh</div>
+            <div class="legend-item"><span class="dot tier-3"></span>4 Topo</div>
+            <div class="legend-item"><span class="dot tier-4"></span>5 Tinari</div>
+            <div class="legend-item"><span class="dot tier-2"></span>6 Padu</div>
+            <div class="legend-item"><span class="dot tier-1"></span>7 Sujanan</div>
+            <div class="legend-item"><span class="dot tier-5"></span>8 Pesthi</div>
           </div>
         </div>
 
@@ -183,6 +279,14 @@
               <img src="assets/heart-spark.svg" alt="" width="30" height="30">
             </span>
             <span id="res-name-two" class="couple-name">-</span>
+          </div>
+
+          <div id="weton-breakdown" class="weton-breakdown" hidden>
+            <span id="weton-detail-one" class="weton-pill">-</span>
+            <span class="weton-plus">+</span>
+            <span id="weton-detail-two" class="weton-pill">-</span>
+            <span class="weton-equals">=</span>
+            <span id="weton-detail-total" class="weton-total-pill">-</span>
           </div>
 
           <div class="score-stage">
@@ -254,7 +358,7 @@
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 2 14.5 9.5 22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"></path>
                 </svg>
-                <h3>Ramalan Asmara</h3>
+                <h3 id="res-card-one-title">Ramalan Asmara</h3>
               </div>
               <p id="res-ramalan">-</p>
             </article>
@@ -264,7 +368,7 @@
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
                 </svg>
-                <h3>Pesan Romantis</h3>
+                <h3 id="res-card-two-title">Pesan Romantis</h3>
               </div>
               <p id="res-pesan">-</p>
             </article>
